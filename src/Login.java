@@ -66,7 +66,7 @@ public class Login extends VentanaBase {
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(btnRegistro);
 
-        add(panel);
+        montarFormulario(panel);
         Componentes.ajustarAlto(this, panel, 600);
     }
 }

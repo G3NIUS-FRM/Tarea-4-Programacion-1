@@ -101,7 +101,7 @@ public class VentanaPrincipal extends VentanaBase {
         panelBotones.add(btnActualizar);
         panelBotones.add(btnCerrarSesion);
 
-        btnAgregar.addActionListener(e -> FabricaVentanas.crearAgregar(this).setVisible(true));
+        btnAgregar.addActionListener(e -> FabricaVentanas.crearAgregar(this).abrir());
 
         btnActualizar.addActionListener(e -> cargarDatosTabla());
 
@@ -161,7 +161,7 @@ public class VentanaPrincipal extends VentanaBase {
 
         Usuario usuarioSeleccionado = new Usuario(id, nombre, apellido, username, email, phone);
 
-        FabricaVentanas.crearEditar(this, usuarioSeleccionado).setVisible(true);
+        FabricaVentanas.crearEditar(this, usuarioSeleccionado).abrir();
     }
 
     public void cargarDatosTabla() {

@@ -24,11 +24,11 @@ public final class FabricaVentanas {
         }
     }
 
-    public static JFrame crearAgregar(VentanaPrincipal principal) {
+    public static VentanaBase crearAgregar(VentanaPrincipal principal) {
         return new AgregarUsuario(principal);
     }
 
-    public static JFrame crearEditar(VentanaPrincipal principal, Usuario usuario) {
+    public static VentanaBase crearEditar(VentanaPrincipal principal, Usuario usuario) {
         return new EditarUsuario(principal, usuario);
     }
 }

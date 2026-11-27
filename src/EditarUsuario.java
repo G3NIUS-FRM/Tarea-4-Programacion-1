@@ -86,7 +86,7 @@ public class EditarUsuario extends VentanaBase {
             }
         });
 
-        add(panel);
+        montarFormulario(panel);
         Componentes.ajustarAlto(this, panel, 620);
     }
 }

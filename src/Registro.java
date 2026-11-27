@@ -102,7 +102,7 @@ public class Registro extends VentanaBase {
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(btnVolverLogin);
 
-        add(panel);
+        montarFormulario(panel);
         Componentes.ajustarAlto(this, panel, 680);
     }
 }
