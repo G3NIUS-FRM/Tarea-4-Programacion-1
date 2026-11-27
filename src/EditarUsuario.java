@@ -1,56 +1,52 @@
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Dimension;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
 
-public class EditarUsuario extends JFrame {
+public class EditarUsuario extends VentanaBase {
 
-    private UsuarioDAO dao = new UsuarioDAO();
-    private VentanaPrincipal ventanaPrincipal;
-    private Usuario usuario;
+    private final VentanaPrincipal ventanaPrincipal;
+    private final Usuario usuario;
 
     public EditarUsuario(VentanaPrincipal ventanaPrincipal, Usuario usuario) {
+        super("Editar Usuario", 800, 620, JFrame.DISPOSE_ON_CLOSE);
         this.ventanaPrincipal = ventanaPrincipal;
         this.usuario = usuario;
+    }
 
-        setSize(800, 620);
-        setTitle("Editar Usuario");
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLayout(new GridBagLayout());
-        getContentPane().setBackground(Tema.FONDO);
-        setIconImage(Tema.icono().getImage());
-
-        JPanel panelVertical = new JPanel();
-        panelVertical.setLayout(new BoxLayout(panelVertical, BoxLayout.Y_AXIS));
-        panelVertical.setBackground(Tema.FONDO);
-        panelVertical.setBorder(BorderFactory.createEmptyBorder(28, 40, 28, 40));
+    @Override
+    protected void construir() {
+        JPanel panel = panelVertical();
 
         JLabel titulo = Componentes.crearTitulo("Editar Usuario");
-        panelVertical.add(titulo);
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 6)));
-        panelVertical.add(Componentes.crearSeparador());
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 10)));
-        panelVertical.add(Componentes.crearSubtitulo("Actualiza los datos del usuario seleccionado"));
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 22)));
+        panel.add(titulo);
+        panel.add(Box.createRigidArea(new Dimension(0, 6)));
+        panel.add(Componentes.crearSeparador());
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Componentes.crearSubtitulo("Actualiza los datos del usuario seleccionado"));
+        panel.add(Box.createRigidArea(new Dimension(0, 22)));
 
-        // Campos del formulario
-        JTextField txtNombre = Componentes.crearCampoTexto(panelVertical, "Nombre:", false);
-        JTextField txtApellido = Componentes.crearCampoTexto(panelVertical, "Apellido:", false);
-        JTextField txtUsuario = Componentes.crearCampoTexto(panelVertical, "Username:", false);
-        JTextField txtEmail = Componentes.crearCampoTexto(panelVertical, "Email:", false);
-        JTextField txtPhone = Componentes.crearCampoTexto(panelVertical, "Número Telefónico:", false);
+        JTextField txtNombre = Componentes.crearCampoTexto(panel, "Nombre:", false);
+        JTextField txtApellido = Componentes.crearCampoTexto(panel, "Apellido:", false);
+        JTextField txtUsuario = Componentes.crearCampoTexto(panel, "Username:", false);
+        JTextField txtEmail = Componentes.crearCampoTexto(panel, "Email:", false);
+        JTextField txtPhone = Componentes.crearCampoTexto(panel, "Número Telefónico:", false);
 
-        // Precargar los datos actuales del usuario seleccionado
         txtNombre.setText(usuario.getNombre());
         txtApellido.setText(usuario.getApellido());
         txtUsuario.setText(usuario.getUsername());
         txtEmail.setText(usuario.getEmail());
         txtPhone.setText(usuario.getPhoneNumber());
 
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
         JButton btnGuardar = new JButton("Guardar Cambios");
         Componentes.botonPrimario(btnGuardar);
-        panelVertical.add(btnGuardar);
+        panel.add(btnGuardar);
 
         btnGuardar.addActionListener(e -> {
             String nombre = txtNombre.getText().trim();
@@ -59,26 +55,38 @@ public class EditarUsuario extends JFrame {
             String email = txtEmail.getText().trim();
             String phone = txtPhone.getText().trim();
 
-            if (nombre.isEmpty() || apellido.isEmpty() || username.isEmpty() || email.isEmpty() || phone.isEmpty()) {
+            if (Validaciones.vacio(nombre) || Validaciones.vacio(apellido) || Validaciones.vacio(username)
+                || Validaciones.vacio(email) || Validaciones.vacio(phone)) {
                 JOptionPane.showMessageDialog(this, "Por favor, completa todos los campos.", "Campos vacíos",
-                        JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            boolean actualizado = dao.actualizar(usuario.getId(), nombre, apellido, username, email, phone);
+            if (!Validaciones.emailValido(email)) {
+                JOptionPane.showMessageDialog(this, "El correo electrónico no tiene un formato válido.",
+                    "Correo inválido", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
-            if (actualizado) {
+            if (!Validaciones.telefonoValido(phone)) {
+                JOptionPane.showMessageDialog(this, "El número telefónico debe tener entre 7 y 15 dígitos.",
+                    "Teléfono inválido", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            if (dao.actualizar(usuario.getId(), nombre, apellido, username, email, phone)) {
                 JOptionPane.showMessageDialog(this, "Usuario actualizado exitosamente.", "Éxito",
-                        JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.INFORMATION_MESSAGE);
                 ventanaPrincipal.cargarDatosTabla();
                 dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "No se pudo actualizar. Verifica si el username o email ya están en uso.",
-                        "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar. Verifica que el username y el correo no estén registrados "
+                        + "o que la base de datos esté disponible.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
-        add(panelVertical);
-        Componentes.ajustarAlto(this, panelVertical, 620);
+        add(panel);
+        Componentes.ajustarAlto(this, panel, 620);
     }
 }

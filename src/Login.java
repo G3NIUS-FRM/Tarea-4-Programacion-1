@@ -1,83 +1,72 @@
-import javax.swing.*;
-import java.awt.*;
+import java.awt.Dimension;
+import javax.swing.Box;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
-public class Login extends JFrame {
+public class Login extends VentanaBase {
 
-    private UsuarioDAO dao = new UsuarioDAO();
-    // Ventana del login
     public Login() {
-        setTitle("Login");
-        setSize(800, 600);
-        setLocationRelativeTo(null); // Centra la ventana
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new GridBagLayout());
-        getContentPane().setBackground(Tema.FONDO);
-        setIconImage(Tema.icono().getImage());
+        super("Login", 800, 600, JFrame.EXIT_ON_CLOSE);
+    }
 
-        JPanel panelVertical = new JPanel();
-        panelVertical.setLayout(new BoxLayout(panelVertical, BoxLayout.Y_AXIS));
-        panelVertical.setBackground(Tema.FONDO);
-        panelVertical.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+    @Override
+    protected void construir() {
+        JPanel panel = panelVertical();
 
-        // Título
         JLabel titulo = Componentes.crearTitulo("Login");
-        panelVertical.add(titulo);
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 6)));
-        panelVertical.add(Componentes.crearSeparador());
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 10)));
-        panelVertical.add(Componentes.crearSubtitulo("Accede a tu cuenta para continuar"));
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 28)));
+        panel.add(titulo);
+        panel.add(Box.createRigidArea(new Dimension(0, 6)));
+        panel.add(Componentes.crearSeparador());
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Componentes.crearSubtitulo("Accede a tu cuenta para continuar"));
+        panel.add(Box.createRigidArea(new Dimension(0, 28)));
 
-        // Campos del formulario usando tu clase Componentes
-        JTextField txtUsuario = Componentes.crearCampoTexto(panelVertical, "Usuario:", false);
-        JPasswordField txtPassword = (JPasswordField) Componentes.crearCampoTexto(panelVertical, "Contraseña:", true);
+        JTextField txtUsuario = Componentes.crearCampoTexto(panel, "Usuario:", false);
+        JPasswordField txtPassword = (JPasswordField) Componentes.crearCampoTexto(panel, "Contraseña:", true);
 
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 12)));
+        panel.add(Box.createRigidArea(new Dimension(0, 12)));
 
-        // Botones
         JButton btnLogin = new JButton("Iniciar Sesión");
         Componentes.botonPrimario(btnLogin);
 
         JButton btnRegistro = new JButton("Regístrate");
         Componentes.botonSecundario(btnRegistro);
 
-        // Acción de iniciar sesión
         btnLogin.addActionListener(e -> {
             String username = txtUsuario.getText().trim();
             String password = new String(txtPassword.getPassword());
 
-            // 1. Validar que no estén vacíos
-            if (username.isEmpty() || password.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, ingresa tu usuario y contraseña.", "Campos vacíos", JOptionPane.WARNING_MESSAGE);
+            if (Validaciones.vacio(username) || Validaciones.vacio(password)) {
+                JOptionPane.showMessageDialog(this, "Por favor, ingresa tu usuario y contraseña.", "Campos vacíos",
+                    JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            // 2. Validar credenciales en la base de datos
-            boolean accesoPermitido = dao.login(username, password);
-
-            if (accesoPermitido) {
-                VentanaPrincipal ventanaPrincipal = new VentanaPrincipal();
-                ventanaPrincipal.setVisible(true);
+            if (dao.login(username, password)) {
+                FabricaVentanas.crear(FabricaVentanas.Tipo.PRINCIPAL).abrir();
                 dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error de acceso", JOptionPane.ERROR_MESSAGE);
-                txtPassword.setText(""); // Limpia el campo de contraseña por seguridad
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos.", "Error de acceso",
+                    JOptionPane.ERROR_MESSAGE);
+                txtPassword.setText("");
             }
         });
 
-        // Acción para ir al Registro
         btnRegistro.addActionListener(e -> {
-            Registro registroVentana = new Registro();
-            registroVentana.setVisible(true);
+            FabricaVentanas.crear(FabricaVentanas.Tipo.REGISTRO).abrir();
             dispose();
         });
 
-        // Añadir botones al panel
-        panelVertical.add(btnLogin);
-        panelVertical.add(Box.createRigidArea(new Dimension(0, 10)));
-        panelVertical.add(btnRegistro);
+        panel.add(btnLogin);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(btnRegistro);
 
-        add(panelVertical);
-        Componentes.ajustarAlto(this, panelVertical, 600);
+        add(panel);
+        Componentes.ajustarAlto(this, panel, 600);
     }
 }
