@@ -12,6 +12,13 @@ public final class FabricaVentanas {
     }
 
     public static Vista crear(Tipo tipo) {
+
+      /*
+      Se utiliza Simple Factory para la escalabilidad del codigo
+      Ya que si no lo tuvieramos cada que agregaramos una nueva venta,
+      El codigo tendria que hacer todas las conexiones y para hacer un 
+      cambio se nos dificultaria mucho
+      */
         switch (tipo) {
             case LOGIN:
                 return new Login();
